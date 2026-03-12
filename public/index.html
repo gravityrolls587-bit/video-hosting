@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VideoHost - твой видеохостинг</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background-color: #0f0f0f;
+            color: #fff;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: #1f1f1f;
+            border-bottom: 1px solid #333;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff4d4d;
+        }
+        .search-bar {
+            background-color: #333;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 20px;
+            width: 40%;
+            color: white;
+        }
+        .auth-buttons button {
+            background-color: #ff4d4d;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        .main-container {
+            display: flex;
+            padding: 2rem;
+            gap: 2rem;
+        }
+        .video-section {
+            flex: 2;
+        }
+        .sidebar {
+            flex: 1;
+            background-color: #1a1a1a;
+            padding: 1rem;
+            border-radius: 12px;
+            height: fit-content;
+        }
+        .video-player {
+            width: 100%;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        video {
+            width: 100%;
+            display: block;
+        }
+        .video-title {
+            font-size: 1.5rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .video-stats {
+            display: flex;
+            gap: 1.5rem;
+            color: #aaa;
+            border-bottom: 1px solid #333;
+            padding-bottom: 1rem;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .action-btn.liked {
+            color: #3ea6ff;
+        }
+        .subscribe-btn {
+            background-color: #cc1a1a;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .subscribe-btn.subscribed {
+            background-color: #3f3f3f;
+        }
+        .comments-section {
+            margin-top: 2rem;
+        }
+        .comment-input {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .comment-input input {
+            flex: 1;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 20px;
+            padding: 0.7rem 1rem;
+            color: white;
+        }
+        .comment-input button {
+            background-color: #ff4d4d;
+            border: none;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        .comment {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            background-color: #1a1a1a;
+            border-radius: 12px;
+        }
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #ff4d4d;
+        }
+        .comment-content {
+            flex: 1;
+        }
+        .comment-author {
+            font-weight: bold;
+            margin-bottom: 0.2rem;
+        }
+        .comment-text {
+            color: #ddd;
+        }
+        .sidebar-video {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .sidebar-video:hover {
+            background-color: #2a2a2a;
+        }
+        .sidebar-thumb {
+            width: 120px;
+            height: 68px;
+            background-color: #333;
+            border-radius: 8px;
+        }
+        .sidebar-title {
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+        .sidebar-channel {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        .upload-form {
+            margin-top: 2rem;
+            padding: 1rem;
+            background-color: #1a1a1a;
+            border-radius: 12px;
+        }
+        .upload-form h4 {
+            margin-bottom: 1rem;
+            color: #ff4d4d;
+        }
+        .upload-form input, .upload-form textarea {
+            display: block;
+            width: 100%;
+            margin-bottom: 0.8rem;
+            padding: 0.6rem;
+            background-color: #333;
+            border: none;
+            color: white;
+            border-radius: 8px;
+        }
+        .upload-form button {
+            background-color: #ff4d4d;
+            border: none;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">VideoHost</div>
+        <input type="text" placeholder="Поиск (пока не работает)" class="search-bar">
+        <div class="auth-buttons">
+            <button id="loginBtn">Войти</button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Видео-секция (заполняется JS) -->
+        <section class="video-section" id="videoSection">
+            <p style="color: #aaa;">Выберите видео из списка</p>
+        </section>
+
+        <!-- Боковая панель -->
+        <aside class="sidebar">
+            <h3 style="margin-bottom: 1rem;">Все видео</h3>
+            <div id="videoList"></div>
+
+            <div class="upload-form">
+                <h4>Загрузить своё видео</h4>
+                <input type="text" id="videoTitle" placeholder="Название видео">
+                <textarea id="videoDesc" placeholder="Описание" rows="2"></textarea>
+                <input type="text" id="videoAuthor" placeholder="Ваше имя (ник)">
+                <input type="file" id="videoFile" accept="video/mp4,video/webm,video/ogg">
+                <button id="uploadBtn">Загрузить</button>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        // Глобальные переменные
+        let currentVideo = null;
+        let currentUser = localStorage.getItem('username') || 'Аноним';
+        // Генерируем или сохраняем ID пользователя для подписок
+        let userId = localStorage.getItem('userId');
+        if (!userId) {
+            userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('userId', userId);
+        }
+
+        // Вспомогательная функция для API-запросов
+        async function apiCall(url, options = {}) {
+            const res = await fetch(url, options);
+            if (!res.ok) {
+                const error = await res.json().catch(() => ({}));
+                throw new Error(error.error || 'Ошибка запроса');
+            }
+            return res.json();
+        }
+
+        // Загрузить список видео с сервера
+        async function loadVideos() {
+            try {
+                const videos = await apiCall('/api/videos');
+                renderVideoList(videos);
+                if (videos.length > 0 && !currentVideo) {
+                    loadVideo(videos[0].id);
+                } else if (videos.length === 0) {
+                    document.getElementById('videoSection').innerHTML = '<p style="color: #aaa;">Пока нет видео. Загрузите первое!</p>';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Не удалось загрузить список видео');
+            }
+        }
+
+        // Отрисовать список видео в боковой панели
+        function renderVideoList(videos) {
+            const listDiv = document.getElementById('videoList');
+            listDiv.innerHTML = videos.map(v => `
+                <div class="sidebar-video" onclick="loadVideo('${v.id}')">
+                    <div class="sidebar-thumb"></div>
+                    <div>
+                        <div class="sidebar-title">${v.title}</div>
+                        <div class="sidebar-channel">${v.author}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Загрузить конкретное видео по ID
+        async function loadVideo(videoId) {
+            try {
+                const video = await apiCall(`/api/videos/${videoId}`);
+                currentVideo = video;
+                renderVideo(video);
+                loadComments(videoId);
+            } catch (err) {
+                console.error(err);
+                alert('Видео не найдено');
+            }
+        }
+
+        // Отобразить видео в основной секции
+        function renderVideo(video) {
+            const section = document.getElementById('videoSection');
+            section.innerHTML = `
+                <div class="video-player">
+                    <video src="${video.path}" controls></video>
+                </div>
+                <h1 class="video-title">${video.title}</h1>
+                <div class="video-stats">
+                    <span>👍 ${video.likes} • 👎 ${video.dislikes}</span>
+                    <span>${new Date(video.createdAt).toLocaleDateString()}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="action-buttons">
+                        <button class="action-btn" id="likeBtn">
+                            <span>👍</span>
+                            <span class="count">${video.likes}</span>
+                        </button>
+                        <button class="action-btn" id="dislikeBtn">
+                            <span>👎</span>
+                            <span class="count">${video.dislikes}</span>
+                        </button>
+                    </div>
+                    <button class="subscribe-btn" id="subscribeBtn" data-author="${video.author}">
+                        Подписаться
+                    </button>
+                </div>
+                <div class="comments-section">
+                    <h3>Комментарии</h3>
+                    <div class="comment-input">
+                        <input type="text" placeholder="Оставьте комментарий..." id="commentInput">
+                        <button id="addCommentBtn">Отправить</button>
+                    </div>
+                    <div id="commentsList"></div>
+                </div>
+            `;
+
+            document.getElementById('likeBtn').addEventListener('click', () => likeVideo(video.id));
+            document.getElementById('dislikeBtn').addEventListener('click', () => dislikeVideo(video.id));
+            document.getElementById('subscribeBtn').addEventListener('click', () => subscribeToAuthor(video.id));
+            document.getElementById('addCommentBtn').addEventListener('click', () => addComment(video.id));
+        }
+
+        // Лайк видео
+        async function likeVideo(videoId) {
+            try {
+                const data = await apiCall(`/api/videos/${videoId}/like`, { method: 'POST' });
+                updateVideoStats(videoId, data);
+            } catch (err) {
+                alert('Не удалось поставить лайк');
+            }
+        }
+
+        // Дизлайк видео
+        async function dislikeVideo(videoId) {
+            try {
+                const data = await apiCall(`/api/videos/${videoId}/dislike`, { method: 'POST' });
+                updateVideoStats(videoId, data);
+            } catch (err) {
+                alert('Не удалось поставить дизлайк');
+            }
+        }
+
+        // Обновить счётчики лайков/дизлайков на странице
+        function updateVideoStats(videoId, { likes, dislikes }) {
+            if (currentVideo && currentVideo.id === videoId) {
+                currentVideo.likes = likes;
+                currentVideo.dislikes = dislikes;
+                document.querySelector('#likeBtn .count').textContent = likes;
+                document.querySelector('#dislikeBtn .count').textContent = dislikes;
+            }
+        }
+
+        // Подписка на автора
+        async function subscribeToAuthor(videoId) {
+            try {
+                const data = await apiCall(`/api/videos/${videoId}/subscribe`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId })
+                });
+                if (data.subscribers !== undefined) {
+                    currentVideo.subscribers = data.subscribers;
+                    const btn = document.getElementById('subscribeBtn');
+                    btn.textContent = 'Вы подписаны';
+                    btn.classList.add('subscribed');
+                }
+            } catch (err) {
+                alert('Не удалось подписаться');
+            }
+        }
+
+        // Загрузить комментарии к видео
+        async function loadComments(videoId) {
+            try {
+                const comments = await apiCall(`/api/comments/${videoId}`);
+                const list = document.getElementById('commentsList');
+                list.innerHTML = comments.map(c => `
+                    <div class="comment">
+                        <div class="comment-avatar"></div>
+                        <div class="comment-content">
+                            <div class="comment-author">${c.author}</div>
+                            <div class="comment-text">${c.text}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Ошибка загрузки комментариев', err);
+            }
+        }
+
+        // Добавить комментарий
+        async function addComment(videoId) {
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            try {
+                await apiCall('/api/comments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ videoId, author: currentUser, text })
+                });
+                input.value = '';
+                loadComments(videoId);
+            } catch (err) {
+                alert('Не удалось отправить комментарий');
+            }
+        }
+
+        // Загрузка видео через форму
+        document.getElementById('uploadBtn').addEventListener('click', async () => {
+            const title = document.getElementById('videoTitle').value;
+            const desc = document.getElementById('videoDesc').value;
+            const author = document.getElementById('videoAuthor').value || 'Аноним';
+            const file = document.getElementById('videoFile').files[0];
+            if (!file) {
+                alert('Выберите видеофайл');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('video', file);
+            formData.append('title', title);
+            formData.append('description', desc);
+            formData.append('author', author);
+
+            try {
+                const res = await fetch('/api/videos', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    alert('Видео успешно загружено!');
+                    // Очистить поля
+                    document.getElementById('videoTitle').value = '';
+                    document.getElementById('videoDesc').value = '';
+                    document.getElementById('videoAuthor').value = '';
+                    document.getElementById('videoFile').value = '';
+                    // Обновить список видео
+                    loadVideos();
+                } else {
+                    const err = await res.json();
+                    alert('Ошибка загрузки: ' + (err.error || 'неизвестная ошибка'));
+                }
+            } catch (err) {
+                alert('Ошибка соединения с сервером');
+            }
+        });
+
+        // Простая "авторизация" – запоминаем имя пользователя
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            const name = prompt('Введите ваше имя (будет отображаться в комментариях):', currentUser);
+            if (name) {
+                currentUser = name;
+                localStorage.setItem('username', name);
+            }
+        });
+
+        // Инициализация
+        loadVideos();
+    </script>
+</body>
+</html>
